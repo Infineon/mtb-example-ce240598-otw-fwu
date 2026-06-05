@@ -1,4 +1,4 @@
-# PSOC&trade; Control MCU: Firmware upgrade through DFU MW 
+# PSOC&trade; Control MCU: Firmware upgrade through DFU MW
 
 
 This code example demonstrates how Infineon's Device Firmware Update Middleware (DFU) can be used to update firmware over various serial interfaces, such as UART, SPI, I2C, and CANFD. A host (typically a PC) running the DFU Host tool establishes a connection with the target device and downloads an application intended for the update. The images are downloaded to a staging region in the non-volatile memory. Once the application is successfully downloaded, the device resets to transfer control to the BootROM. Further, the BootROM validates the images in the staging region and installs them in the primary bootable region. This example also demonstrates support for UART, SPI, and CANFD interfaces, along with device configuration changes.
@@ -195,15 +195,26 @@ To use this code example, the device must be provisioned with the correct policy
 
    The default OEM policy configures the device in the BOOT_SIMPLE_APP configuration. To perform a firmware upgrade, the OEM policy needs to be modified.
 
-
+      ```
       "boot_cfg_id": {
-      "description": "A behavior for BOOT_APP_LAYOUT (BOOT_SIMPLE_APP   applicable to NORMAL_PROVISIONED only)",
-      "applicable_conf": "BOOT_SIMPLE_APP, BOOT_ONE_SLOT, BOOT_TWO_SLOTS, BOOT_THREE_SLOTS, BOOT_IDLE",
-      "value": "BOOT_TWO_SLOT"
+         "description": "A behavior for BOOT_APP_LAYOUT (BOOT_SIMPLE_APP   applicable to NORMAL_PROVISIONED only)",
+         "applicable_conf": "BOOT_SIMPLE_APP, BOOT_ONE_SLOT, BOOT_TWO_SLOTS, BOOT_THREE_SLOTS, BOOT_IDLE",
+         "value": "BOOT_TWO_SLOTS"
       },
+      ```
 
-   The boot_app_layout's first slot address should point to the user's primary application MCUboot header address (refer to policy/policy_oem_provisioning.json). The second slot should point to the user's secondary application MCUboot header address. 
+   The boot_move_app's value to be true as the application in the second slot in which L2 application overwrites the L1 application.
 
+      ```
+      "boot_move_app": {
+         "description": "Indicates whether the L2 application overwrites the L1 application. Relevant for the case when there is an application in the second slot",
+         "value": true
+      },
+      ```
+
+   The boot_app_layout's first slot address should point to the user's primary application MCUboot header address (refer to policy/policy_oem_provisioning.json). The second slot should point to the user's secondary application MCUboot header address.
+
+      ```
       "boot_app_layout": {
          "description": "The memory layout for the applications defined by BOOT_CFG_ID. 0x32000000 - 0x33FFFFFF for secure addresses; 0x22000000 - 0x23FFFFFF for non-secure addresses",
          "value": [
@@ -221,9 +232,11 @@ To use this code example, the device must be provisioned with the correct policy
             }
          ]
       }
+      ```
 
    Make sure the generated public key path right in the key section.
-   
+
+      ```
       "pre_build": {
          "keys": {
             "oem_rot_public_key_0": {
@@ -236,6 +249,7 @@ To use this code example, the device must be provisioned with the correct policy
             }
          }
       },
+      ```
 
    Once the policy has been updated, provision the device with the updated policy.
    To provision the device, execute the following command
@@ -296,60 +310,60 @@ To use this code example, the device must be provisioned with the correct policy
    Preparing the firmware update images for PSOC&trade; Control OTW Update application
 
       1. Change **IMG_TYPE= BOOT** to **IMG_TYPE= UPDATE**  Macro in Makefile.mk
-   
+
       2. Re-build all the project in code example
-   
+
       3. Post build Script will pad the image magic trailer and add metadata for update image.
 
-         > **Note:** Do not program this image. 
+         > **Note:** Do not program this image.
 
    <details> <summary><b>Downloading Update images to the device</b> </summary>
-   
+
    1. Connect the USB cable from PC/Host Machine to on board Kitprog (I2C lines are by default routed through KitProg device) EVK.
-   
+
    2. You can either use DFU Host Tool GUI or CLI interface to perform firmware update.
 
       <details><summary><b>Using DFU Host Tool GUI</b></summary>
-         
+
          1. Open DFU Host Tool GUI(dfuh-tool.exe) from ModusToolbox&trade; IDE under Quick Panel Tools section.
 
          2. Select the **Program.Hex** file from **`<CE-dir>`**  as the input file to DFU Host Tool.
-         
+
          3. Select the I2C serial interface with the required configuration as described in the [Design and implementation](#design-and-implementation) section.
-         
+
          4. Click on Execute button in DFU Host Tool GUI.
 
          **Figure 2. DFU Host Tool GUI**
-   
+
          ![](images/dfu-host-tool-gui.png)
 
       </details>
 
 
       <details><summary><b>Using DFU Host Tool CLI</b></summary>
-      
+
       1. Open the shell terminal, move to DFU Host Tool directory.
             <br> *install-path>/ModusToolbox/tools3.3/dfuh-tool*
-   
+
       2. Execute the below DFU CLI command from the Host Tool directory in the shell terminal.
 
             ```
-            dfuh-cli.exe --custom-command path-to-mtbdfu-file --hwid Probe-id/COM Port  --interface-params 
+            dfuh-cli.exe --custom-command path-to-mtbdfu-file --hwid Probe-id/COM Port  --interface-params
             ```
             For Example: To use I2C interface use the following command.
             ```
             dfuh-cli.exe --custom-command <CE-dir>//Program.mtbdfu --hwid KitProg3-151D0D2303210400 --i2c-speed 400 --i2c-address 53
             ```
-            
-         > **Note:** 
+
+         > **Note:**
          >1. Above command is given for the default interface (I2C) configurations, change the above command as required for other interface/configurations.
          >2. Refer [DFU Host Tool for ModusToolbox&trade; user uide](https://www.infineon.com/ModusToolboxDFUHostTool) for more details on other interface.
       </details>
-      
+
    4. After successful downloading the image to device, DFU application triggers a system reset to initiate the BootROM for performing the update.
-   
+
    5. BootROM validates the downloaded image and overwrites it into the primary slot on successful authentication, and then launches the application.
-   
+
       > **Note:** Above process uses I2C as communication for performing firmware update, refer [Switching DFU interface](#switching-dfu-interface) for switching DFU Transport interface.
 
 
@@ -365,7 +379,7 @@ To use this code example, the device must be provisioned with the correct policy
 
 
 
-      > **Note:** To restore the device to its default configuration for executing other code examples or projects, re-provision the device with the default policy_oem_provisioning.json policy. 
+      > **Note:** To restore the device to its default configuration for executing other code examples or projects, re-provision the device with the default policy_oem_provisioning.json policy.
 
    </details>
    </details>
@@ -422,7 +436,7 @@ This code example uses I2C as the default interface. However, users can change t
 The code example supports serial interfaces, including I2C, UART, SPI, and CANFD, for communicating with the DFU host/PC. <br> See **Table 1** for the default configuration details. You must ensure that the configuration of the DFU host tool matches as defined:
 
 **Table 1. Serial transport configurations**
-    
+
   DFU transport: I2C| Default |Description
    :--------------- | :------ | :-----
    Address          | 53      | 7-bit slave device address
@@ -440,14 +454,14 @@ The code example supports serial interfaces, including I2C, UART, SPI, and CANFD
 
    DFU transport: SPI | Default  |Description
    :------------------| :------  | :-----
-   Shift direction    | MSB first| default direction set as MSB first  
+   Shift direction    | MSB first| default direction set as MSB first
    Clock speed        | 1 MHz    | DFU supports 1 MHz SPI Clock speed
    Mode               | Mode 00  | default mode set as Mode 00
    <br>
 
    DFU transport: CANFD | Default  |Description
    :--------------------| :------  | :-----
-   Bitrate(kbit/s)      | 1000     | Sets the communication bitrate  
+   Bitrate(kbit/s)      | 1000     | Sets the communication bitrate
    Data Bitrate(kbit/s) | 2000     | Sets data communication bitrate
    Output frame ID      | 0x10     | Sets output frame ID
    Input frame ID       | 0x11     | Sets input frame ID (optional)
@@ -470,11 +484,11 @@ The code example supports serial interfaces, including I2C, UART, SPI, and CANFD
 
 Resources  | Links
 -----------|----------------------------------
-Application notes  | [AN238329](https://www.infineon.com/AN238329) – Getting started with PSOC&trade; Control C3 MCU on ModusToolbox&trade; <br> [AN235935](https://www.infineon.com/AN235935) – Device Firmware Update (DFU) Middleware (MW) for ModusToolbox&trade; <br> [TODO](https://www.infineon.com/dgdl/Infineon-ModusToolbox_TM_DFU_Host_tool_user_guide-UserManual-v13_00-EN.pdf?fileId=8ac78c8c914a3ac801917e9c2a283218) – DFU Host tool user guide 
+Application notes  | [AN238329](https://www.infineon.com/AN238329) – Getting started with PSOC&trade; Control C3 MCU on ModusToolbox&trade; <br> [AN235935](https://www.infineon.com/AN235935) – Device Firmware Update (DFU) Middleware (MW) for ModusToolbox&trade; <br> [TODO](https://www.infineon.com/dgdl/Infineon-ModusToolbox_TM_DFU_Host_tool_user_guide-UserManual-v13_00-EN.pdf?fileId=8ac78c8c914a3ac801917e9c2a283218) – DFU Host tool user guide
 Code examples  | [Using ModusToolbox&trade;](https://github.com/Infineon/Code-Examples-for-ModusToolbox-Software) on GitHub
-Device documentation | [PSOC&trade; 6 MCU datasheets](https://documentation.infineon.com/html/psoc6/bnm1651211483724.html) <br> 
+Device documentation | [PSOC&trade; 6 MCU datasheets](https://documentation.infineon.com/html/psoc6/bnm1651211483724.html) <br>
 Development kits | Select your kits from the [Evaluation board finder](https://www.infineon.com/cms/en/design-support/finder-selection-tools/product-finder/evaluation-board).
-Libraries on GitHub  | [mtb-pdl-cat1](https://github.com/Infineon/mtb-pdl-cat1) – Peripheral Driver Library (PDL)  <br> [mtb-hal-cat1](https://github.com/Infineon/mtb-hal-cat1) – Hardware Abstraction Layer (HAL) library <br> [retarget-io](https://github.com/Infineon/retarget-io) – Utility library to retarget STDIO messages to a UART port 
+Libraries on GitHub  | [mtb-pdl-cat1](https://github.com/Infineon/mtb-pdl-cat1) – Peripheral Driver Library (PDL)  <br> [mtb-hal-cat1](https://github.com/Infineon/mtb-hal-cat1) – Hardware Abstraction Layer (HAL) library <br> [retarget-io](https://github.com/Infineon/retarget-io) – Utility library to retarget STDIO messages to a UART port
 Middleware on GitHub  | [CAPSENSE&trade;](https://github.com/Infineon/capsense) – CAPSENSE&trade; library and documents <br> [psoc6-middleware](https://github.com/Infineon/modustoolbox-software#psoc-6-middleware-libraries) – Links to all PSOC&trade; 6 MCU middleware
 Tools  | [ModusToolbox&trade;](https://www.infineon.com/modustoolbox) – ModusToolbox&trade; software is a collection of easy-to-use libraries and tools enabling rapid development with Infineon MCUs for applications ranging from wireless and cloud-connected systems, edge AI/ML, embedded sense and control, to wired USB connectivity using PSOC&trade; Industrial/IoT MCUs, AIROC&trade; Wi-Fi and Bluetooth&reg; connectivity devices, XMC&trade; Industrial MCUs, and EZ-USB&trade;/EZ-PD&trade; wired connectivity controllers. ModusToolbox&trade; incorporates a comprehensive set of BSPs, HAL, libraries, configuration tools, and provides support for industry-standard IDEs to fast-track your embedded application development.
 <br>
@@ -492,6 +506,7 @@ Document title: *CE240598* – *PSOC&trade; Control MCU: Firmware upgrade throug
  Version | Description of change
  ------- | ---------------------
  1.0.0   |  New code example
+ 1.0.1   |  Fixed an issue with subsequent builds and README updates
 <br>
 
 
