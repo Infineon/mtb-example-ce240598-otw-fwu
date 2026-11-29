@@ -132,7 +132,9 @@ CXXFLAGS=
 ASFLAGS=
 
 # Additional / custom linker flags.
-LDFLAGS=
+ifeq ($(TOOLCHAIN),ARM)
+LDFLAGS=--diag_suppress=L6314,L6329
+endif
 
 # Additional / custom libraries to link in to the application.
 LDLIBS=
